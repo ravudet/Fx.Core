@@ -1,5 +1,6 @@
 ﻿namespace Fx //// TODO find the right namespace
 {
+    using System.Collections.Generic;
     using System.Diagnostics;
     using System.IO;
     using System.Reflection;
@@ -32,6 +33,7 @@
 
             //// TODO removed this temporarily because you had bad internet for a bit and it caused frequent restores when building your other projects; add it back
             // remove all packages from the local "source" so that we don't use an older, local version of the `.globalconfig` package
+            await CleanLocals(globalConfigPackageName).ConfigureAwait(false);
             var (packageCacheClearExitCode, packageCacheClearStandardOutput, _) = await ProcessEx.Run("dotnet", $"nuget locals --clear all").ConfigureAwait(false);
             ////Assert.AreEqual(0, packageCacheClearExitCode, packageCacheClearStandardOutput);
 
@@ -43,6 +45,35 @@
             var (buildWithPackageExitCode, buildWithPackageStandardOutput, _) = await ProcessEx.Run("dotnet", $"build \"{workingDirectory}\"").ConfigureAwait(false);
             Assert.AreEqual(1, buildWithPackageExitCode, buildWithPackageStandardOutput);
             Assert.IsTrue(buildWithPackageStandardOutput.Contains(diagnosticResult.ToCompilerError()));
+        }
+
+        private static async Task CleanLocals(string packageName)
+        {
+            //// TODO i don't know that i like this factoring
+            //// TODO this is meant to be a more specialized form of `dotnet nuget locals --clear all`
+
+            var (exitCode, standardOutput, _) = await ProcessEx.Run("dotnet", $"nuget locals all --list").ConfigureAwait(false);
+            Assert.AreEqual(0, exitCode);
+
+            await foreach (var local in ParseLocals(standardOutput).ConfigureAwait(false))
+            {
+
+            }
+        }
+
+        private static async IAsyncEnumerable<string> ParseLocals(string localsStandardOutput)
+        {
+            using (var stringReader = new StringReader(localsStandardOutput))
+            {
+                var delimiter = ": ";
+                string? line;
+                while ((line = await stringReader.ReadLineAsync().ConfigureAwait(false)) != null)
+                {
+                    var delimiterIndex = line.IndexOf(delimiter);
+                    var sourcePath = line.Substring(delimiterIndex + delimiter.Length);
+                    yield return sourcePath;
+                }
+            }
         }
     }
 }
