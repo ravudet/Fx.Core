@@ -1,5 +1,6 @@
 ﻿namespace Fx //// TODO find the right namespace
 {
+    using System;
     using System.Collections.Generic;
     using System.Diagnostics;
     using System.IO;
@@ -34,7 +35,7 @@
             //// TODO removed this temporarily because you had bad internet for a bit and it caused frequent restores when building your other projects; add it back
             // remove all packages from the local "source" so that we don't use an older, local version of the `.globalconfig` package
             await CleanLocals(globalConfigPackageName).ConfigureAwait(false);
-            var (packageCacheClearExitCode, packageCacheClearStandardOutput, _) = await ProcessEx.Run("dotnet", $"nuget locals --clear all").ConfigureAwait(false);
+            /*var (packageCacheClearExitCode, packageCacheClearStandardOutput, _) = await ProcessEx.Run("dotnet", $"nuget locals --clear all").ConfigureAwait(false);*/
             ////Assert.AreEqual(0, packageCacheClearExitCode, packageCacheClearStandardOutput);
 
             // restore the package from the package source that is populated by the local build
@@ -61,9 +62,42 @@
             }
         }
 
-        private static async IAsyncEnumerable<string> ParseLocals(string localsStandardOutput)
+        private static async Task<Version> GetVersion()
         {
-            using (var stringReader = new StringReader(localsStandardOutput))
+            var (exitCode, standardOutput, _) = await ProcessEx.Run("dotnet", $"nuget --version").ConfigureAwait(false);
+            if (exitCode != 0)
+            {
+                throw new Exception($"TODO {standardOutput}");
+            }
+
+            using (var stringReader = new StringReader(standardOutput))
+            {
+                await stringReader.ReadLineAsync().ConfigureAwait(false);
+                var versionNumber = await stringReader.ReadLineAsync().ConfigureAwait(false);
+                if (!Version.TryParse(versionNumber, out var version))
+                {
+                    throw new Exception($"TODO {standardOutput}");
+                }
+
+                return version;
+            }
+        }
+
+        private static async IAsyncEnumerable<string> GetLocalsPaths()
+        {
+            var version = await GetVersion().ConfigureAwait(false);
+            if (version < new Version(3, 0))
+            {
+                throw new Exception("TODO only v3 feed protocol is supported right now, and the nuget version uses v2 or v1 feed protocol");
+            }
+
+            var (exitCode, standardOutput, _) = await ProcessEx.Run("dotnet", $"nuget locals all --list").ConfigureAwait(false);
+            if (exitCode != 0)
+            {
+                throw new Exception($"TODO {standardOutput}");
+            }
+
+            using (var stringReader = new StringReader(standardOutput))
             {
                 var delimiter = ": ";
                 string? line;
