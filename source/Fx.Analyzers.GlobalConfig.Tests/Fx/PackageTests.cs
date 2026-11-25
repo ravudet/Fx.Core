@@ -22,8 +22,6 @@
 
 
 
-            //// TODO make sure you can just run the test and don't need to build the whole solution
-
             //// TODO once you have this corect for fx.analyzers.globalconfig.tests, add it for each other nuget package
 
             //// TODO make sure to have a test for everything in playground
