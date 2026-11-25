@@ -47,6 +47,11 @@
 
         private static async Task CleanLocals(string packageName)
         {
+            //// TODO some of these utilities belong in fx.core
+
+
+
+
             //// TODO i don't know that i like this factoring
             //// TODO this is meant to be a more specialized form of `dotnet nuget locals --clear all`
 
