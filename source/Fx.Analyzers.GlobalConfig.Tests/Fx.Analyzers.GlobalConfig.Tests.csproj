@@ -28,7 +28,6 @@
   </ItemGroup>
   
   <ItemGroup>
-    <!--<Compile Include="_resources\**" />-->
     <EmbeddedResource Include="..\Fx.Analyzers.GlobalConfig\content\Fx.Analyzers.GlobalConfig.globalconfig" Link="Fx.Analyzers.GlobalConfig.globalconfig" />
   </ItemGroup>
   
