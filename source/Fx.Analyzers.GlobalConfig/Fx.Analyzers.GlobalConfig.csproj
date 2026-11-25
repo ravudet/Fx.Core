@@ -24,10 +24,18 @@
 
   <!--nuget assets-->
   <ItemGroup>
-    <None Include="build\Fx.Analyzers.GlobalConfig.props" PackagePath="build" Pack="true" />
-    <None Include="content\Fx.Analyzers.GlobalConfig.globalconfig" PackagePath="content" Pack="true" />
-    <None Include="tools\nothing.ps1" PackagePath="tools" Pack="true" />
-    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="build\Fx.Analyzers.GlobalConfig.props" PackagePath="build" Pack="true">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory> <!--this is included so that changes to the file will result in a rebuild of the project-->
+    </None>
+    <None Include="content\Fx.Analyzers.GlobalConfig.globalconfig" PackagePath="content" Pack="true">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory> <!--this is included so that changes to the file will result in a rebuild of the project-->
+    </None>
+    <None Include="tools\nothing.ps1" PackagePath="tools" Pack="true">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory> <!--this is included so that changes to the file will result in a rebuild of the project-->
+    </None>
+    <None Include="README.md" Pack="true" PackagePath="\">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory> <!--this is included so that changes to the file will result in a rebuild of the project-->
+    </None>
   </ItemGroup>
 
   <ItemGroup>
