@@ -6,7 +6,7 @@
 
     public static class ProcessEx //// TODO i don't think i like this naming convention, but actually maybe i do?
     {
-        public static Process Start(ProcessStartInfo processStartInfo)
+        public static Process Commence(ProcessStartInfo processStartInfo)
         {
             //// TODO exception documentation
             Process? process = null;
@@ -27,7 +27,7 @@
 #if NET5_0_OR_GREATER
         public static async Task<(int ExitCode, string StandardOutput, string StandardError)> Run(string command, string arguments)
         {
-            using (var process = ProcessEx.Start(new ProcessStartInfo()
+            using (var process = ProcessEx.Commence(new ProcessStartInfo()
             {
                 FileName = command,
                 Arguments = arguments,
