@@ -53,12 +53,33 @@
             //// TODO i don't know that i like this factoring
             //// TODO this is meant to be a more specialized form of `dotnet nuget locals --clear all`
 
-            var (exitCode, standardOutput, _) = await ProcessEx.Run("dotnet", $"nuget locals all --list").ConfigureAwait(false);
-            Assert.AreEqual(0, exitCode);
-
-            await foreach (var local in ParseLocals(standardOutput).ConfigureAwait(false))
+            await foreach (var local in GetLocalsPaths().ConfigureAwait(false))
             {
+                var packageDirectoryPath = Path.Combine(local, packageName);
 
+                try
+                {
+                    Directory.Delete(packageDirectoryPath, true);
+                }
+                catch (DirectoryNotFoundException)
+                {
+                    // if the package doesn't exist in the source, then the package is effectively "cleaned" from that source, so we don't need to throw
+                }
+                catch (IOException ioException)
+                {
+                    if (!File.Exists(packageDirectoryPath))
+                    {
+                        // the msdn documentation lists 5 cases where `ioexception` can be thrown:
+                        // 1. the path is a file and not a directory: in this case, nuget can't do anything with the path anyway, so we have "cleaned" the package as far as nuget is concerned, and so we don't want to throw
+                        // 2. the directory is read-only: nuget *will* use this directory, and so we *haven't* cleaned the package
+                        // 3. the directory is the current working directory: nuget *will* use this directory, and so we *haven't* cleaned the package
+                        // 4. the directory contains a read-only file: the directory will remain and nuget will use it, so we haven't cleaned the packaged
+                        // 5. the directory is being used by another process: the directory will remain and nuget will use it, so we haven't cleaned the packaged
+                        //
+                        // 4 of the 5 cases indicate that we haven't cleaned the package, so we need to throw in those cases, but in the case that the path is actually a file, we have adequately cleaned, so no exception is necessary
+                        throw new Exception("TODO", ioException);
+                    }
+                }
             }
         }
 
