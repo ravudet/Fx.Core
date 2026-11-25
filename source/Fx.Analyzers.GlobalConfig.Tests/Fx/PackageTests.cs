@@ -38,8 +38,8 @@
                 diagnosticSpecifier.ResourceName,
                 "Fx.Analyzers.GlobalConfig",
                 packageSourceDirectory,
-                diagnosticSpecifier.DiagnosticResult);
-
+                diagnosticSpecifier.DiagnosticResult)
+                .ConfigureAwait(false);
         }
     }
 }
