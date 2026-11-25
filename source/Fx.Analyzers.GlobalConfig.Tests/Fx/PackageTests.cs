@@ -13,11 +13,11 @@
         [TestMethod]
         public async Task FX0001()
         {
-            //// TODO SOURCE_DATE_EPOCH
-            //// TODO you changed the versionsuffix in directory.build.props to `local`
             //// TODO should you reconsider the assert.that pattern given that there are static extensions now?
             //// TODO does the `processex` pattern actually work? document that there are some intricacies around return value overloads; maybe `processex` works as the "alternate" name for static extensions, but that you really should just have a different pattern for return type overloads?
             //// TODO directory.build.targets
+            //// TODO SOURCE_DATE_EPOCH
+            //// TODO you changed the versionsuffix in directory.build.props to `local`
 
 
 
