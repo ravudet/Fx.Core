@@ -2,6 +2,7 @@
 {
     using System;
     using System.IO;
+    using System.Runtime.CompilerServices;
     using System.Threading.Tasks;
 
     using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -47,15 +48,16 @@
         {
             //// TODO you are trying to decide if it makes sense to have an "extension" point similar to `assert.that` even if you have static extensions; you are considering the backwards compatible case where someone doesn't have c#14 and how they would call the static extensions
 
-            var iterationsIterations = 100;
+            var iterationsIterations = 10;
             var iterations = 1000000000;
             System.Diagnostics.Stopwatch stopwatch;
-            
 
+
+            NoExt.DoWork(0);
             stopwatch = System.Diagnostics.Stopwatch.StartNew();
             for (int j = 0; j < iterationsIterations; ++j)
             {
-                for (int i = 0; i < iterations; ++i)
+                for (long i = 0; i < iterations; ++i)
                 {
                     NoExt.DoWork(i);
                 }
@@ -69,7 +71,7 @@
             stopwatch = System.Diagnostics.Stopwatch.StartNew();
             for (int j = 0; j < iterationsIterations; ++j)
             {
-                for (int i = 0; i < iterations; ++i)
+                for (long i = 0; i < iterations; ++i)
                 {
                     Hook.Ext.DoWork(i);
                 }
@@ -83,7 +85,7 @@
             stopwatch = System.Diagnostics.Stopwatch.StartNew();
             for (int j = 0; j < iterationsIterations; ++j)
             {
-                for (int i = 0; i < iterations; ++i)
+                for (long i = 0; i < iterations; ++i)
                 {
                     Hook2.Ext.DoWork(i);
                 }
@@ -97,9 +99,37 @@
             stopwatch = System.Diagnostics.Stopwatch.StartNew();
             for (int j = 0; j < iterationsIterations; ++j)
             {
-                for (int i = 0; i < iterations; ++i)
+                for (long i = 0; i < iterations; ++i)
                 {
                     Hook3.Ext.DoWork(i);
+                }
+            }
+
+            stopwatch.Stop();
+            Console.WriteLine(stopwatch.ElapsedTicks);
+
+
+            Hook4.Ext.DoWork(0);
+            stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            for (int j = 0; j < iterationsIterations; ++j)
+            {
+                for (long i = 0; i < iterations; ++i)
+                {
+                    Hook4.Ext.DoWork(i);
+                }
+            }
+
+            stopwatch.Stop();
+            Console.WriteLine(stopwatch.ElapsedTicks);
+
+
+            Hook5.Ext.DoWork(0);
+            stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            for (int j = 0; j < iterationsIterations; ++j)
+            {
+                for (long i = 0; i < iterations; ++i)
+                {
+                    Hook5.Ext.DoWork(i);
                 }
             }
 
@@ -110,7 +140,8 @@
 
     public static class NoExt
     {
-        public static int DoWork(int value)
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static long DoWork(long value)
         {
             return value + 1;
         }
@@ -129,7 +160,8 @@
 
     public static class HookExtensions
     {
-        public static int DoWork(this Hook hook, int value)
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static long DoWork(this Hook hook, long value)
         {
             return value + 1;
         }
@@ -146,7 +178,8 @@
 
     public static class Hook2Extensions
     {
-        public static int DoWork(this Hook2 hook, int value)
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static long DoWork(this Hook2 hook, long value)
         {
             return value + 1;
         }
@@ -163,7 +196,36 @@
 
     public static class Hook3Extensions
     {
-        public static int DoWork(this Hook3 hook, int value)
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static long DoWork(this Hook3 hook, long value)
+        {
+            return value + 1;
+        }
+    }
+
+    public sealed class Hook4
+    {
+        public static Hook4 Ext { get; } = new Hook4();
+    }
+
+    public static class Hook4Extensions
+    {
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static long DoWork(this Hook4 hook, long value)
+        {
+            return value + 1;
+        }
+    }
+
+    public class Hook5
+    {
+        public static Hook5 Ext { get; } = new Hook5();
+    }
+
+    public static class Hook5Extensions
+    {
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static long DoWork(this Hook5 hook, long value)
         {
             return value + 1;
         }
