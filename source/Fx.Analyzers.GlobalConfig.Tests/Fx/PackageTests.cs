@@ -1,6 +1,17 @@
-﻿namespace Fx
+﻿namespace System.Diagnostics
+{
+    public static class ProcessExExtensions
+    {
+        public static void DoWork(this ProcessEx processEx)
+        {
+        }
+    }
+}
+
+namespace Fx
 {
     using System;
+    using System.Diagnostics;
     using System.IO;
     using System.Runtime.CompilerServices;
     using System.Threading.Tasks;
@@ -41,6 +52,15 @@
                 packageSourceDirectory,
                 diagnosticSpecifier.DiagnosticResult)
                 .ConfigureAwait(false);
+        }
+
+        [TestMethod]
+        public void Foo()
+        {
+            //// TODO undo the stuff from this commit
+
+            ProcessEx.Ext.Commence(null);
+            ProcessEx.Ext.DoWork();
         }
 
         [TestMethod]

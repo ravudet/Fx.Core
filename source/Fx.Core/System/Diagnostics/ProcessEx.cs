@@ -4,8 +4,14 @@
     using System.Threading.Tasks;
 #endif
 
-    public static class ProcessEx //// TODO i don't think i like this naming convention, but actually maybe i do?
+    public sealed class ProcessEx //// TODO i don't think i like this naming convention, but actually maybe i do?
     {
+        private ProcessEx()
+        {
+        }
+
+        public static ProcessEx Ext { get; } = new ProcessEx();
+
         public static Process Commence(ProcessStartInfo processStartInfo) //// TODO document that this is `start`
         {
             //// TODO exception documentation
@@ -43,5 +49,13 @@
             }
         }
 #endif
+    }
+
+    public static class ProcessExExtensions
+    {
+        public static Process Commence(this ProcessEx processEx, ProcessStartInfo processStartInfo)
+        {
+            return ProcessEx.Commence(processStartInfo);
+        }
     }
 }
