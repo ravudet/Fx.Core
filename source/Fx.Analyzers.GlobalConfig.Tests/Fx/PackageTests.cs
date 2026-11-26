@@ -81,6 +81,20 @@
             Console.WriteLine(stopwatch.ElapsedTicks);
 
 
+            Hook1.Ext.DoWork(0);
+            stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            for (int j = 0; j < iterationsIterations; ++j)
+            {
+                for (long i = 0; i < iterations; ++i)
+                {
+                    Hook1.Ext.DoWork(i);
+                }
+            }
+
+            stopwatch.Stop();
+            Console.WriteLine(stopwatch.ElapsedTicks);
+
+
             Hook2.Ext.DoWork(0);
             stopwatch = System.Diagnostics.Stopwatch.StartNew();
             for (int j = 0; j < iterationsIterations; ++j)
@@ -162,6 +176,26 @@
     {
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static long DoWork(this Hook hook, long value)
+        {
+            return value + 1;
+        }
+    }
+
+    public ref struct Hook1
+    {
+        public static Hook1 Ext
+        {
+            get
+            {
+                return new Hook1();
+            }
+        }
+    }
+
+    public static class Hook1Extensions
+    {
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static long DoWork(this Hook1 hook, long value)
         {
             return value + 1;
         }
