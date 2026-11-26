@@ -48,7 +48,9 @@
         {
             //// TODO you are trying to decide if it makes sense to have an "extension" point similar to `assert.that` even if you have static extensions; you are considering the backwards compatible case where someone doesn't have c#14 and how they would call the static extensions
 
-            var iterationsIterations = 10;
+            //// TODO they seem basically indistinguishable; if  you keep increasing the number of iterations, are you really testing the performance? 2 reasons: first, how many people really need to run that many iterations of the exact same thing; second, it just gives the computer more of a chance of having a spike that interferes with a single sku
+
+            var iterationsIterations = 30;
             var iterations = 1000000000;
             System.Diagnostics.Stopwatch stopwatch;
 
