@@ -57,7 +57,7 @@ namespace Fx
         [TestMethod]
         public void Foo()
         {
-            //// TODO undo the stuff from this commit
+            //// TODO undo the stuff from this commit cc89480851eac8564de0367443ea6388d51e6db3
 
             ProcessEx.Ext.Commence(null);
             ProcessEx.Ext.DoWork();
