@@ -6,7 +6,7 @@
 
     public static class ProcessEx //// TODO i don't think i like this naming convention, but actually maybe i do?
     {
-        public static Process Commence(ProcessStartInfo processStartInfo)
+        public static Process Commence(ProcessStartInfo processStartInfo) //// TODO document that this is `start`
         {
             //// TODO exception documentation
             Process? process = null;

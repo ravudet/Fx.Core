@@ -1,5 +1,6 @@
 ﻿namespace Fx
 {
+    using System;
     using System.IO;
     using System.Threading.Tasks;
 
@@ -39,6 +40,132 @@
                 packageSourceDirectory,
                 diagnosticSpecifier.DiagnosticResult)
                 .ConfigureAwait(false);
+        }
+
+        [TestMethod]
+        public void StaticExtensionPerf()
+        {
+            //// TODO you are trying to decide if it makes sense to have an "extension" point similar to `assert.that` even if you have static extensions; you are considering the backwards compatible case where someone doesn't have c#14 and how they would call the static extensions
+
+            var iterationsIterations = 100;
+            var iterations = 1000000000;
+            System.Diagnostics.Stopwatch stopwatch;
+            
+
+            stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            for (int j = 0; j < iterationsIterations; ++j)
+            {
+                for (int i = 0; i < iterations; ++i)
+                {
+                    NoExt.DoWork(i);
+                }
+            }
+
+            stopwatch.Stop();
+            Console.WriteLine(stopwatch.ElapsedTicks);
+
+
+            Hook.Ext.DoWork(0);
+            stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            for (int j = 0; j < iterationsIterations; ++j)
+            {
+                for (int i = 0; i < iterations; ++i)
+                {
+                    Hook.Ext.DoWork(i);
+                }
+            }
+
+            stopwatch.Stop();
+            Console.WriteLine(stopwatch.ElapsedTicks);
+
+
+            Hook2.Ext.DoWork(0);
+            stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            for (int j = 0; j < iterationsIterations; ++j)
+            {
+                for (int i = 0; i < iterations; ++i)
+                {
+                    Hook2.Ext.DoWork(i);
+                }
+            }
+
+            stopwatch.Stop();
+            Console.WriteLine(stopwatch.ElapsedTicks);
+
+
+            Hook3.Ext.DoWork(0);
+            stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            for (int j = 0; j < iterationsIterations; ++j)
+            {
+                for (int i = 0; i < iterations; ++i)
+                {
+                    Hook3.Ext.DoWork(i);
+                }
+            }
+
+            stopwatch.Stop();
+            Console.WriteLine(stopwatch.ElapsedTicks);
+        }
+    }
+
+    public static class NoExt
+    {
+        public static int DoWork(int value)
+        {
+            return value + 1;
+        }
+    }
+
+    public readonly ref struct Hook
+    {
+        public static Hook Ext
+        {
+            get
+            {
+                return new Hook();
+            }
+        }
+    }
+
+    public static class HookExtensions
+    {
+        public static int DoWork(this Hook hook, int value)
+        {
+            return value + 1;
+        }
+    }
+
+    public sealed class Hook2
+    {
+        private Hook2()
+        {
+        }
+
+        public static Hook2 Ext { get; } = new Hook2();
+    }
+
+    public static class Hook2Extensions
+    {
+        public static int DoWork(this Hook2 hook, int value)
+        {
+            return value + 1;
+        }
+    }
+
+    public class Hook3
+    {
+        private Hook3()
+        {
+        }
+
+        public static Hook3 Ext { get; } = new Hook3();
+    }
+
+    public static class Hook3Extensions
+    {
+        public static int DoWork(this Hook3 hook, int value)
+        {
+            return value + 1;
         }
     }
 }
